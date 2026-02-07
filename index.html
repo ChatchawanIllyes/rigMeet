@@ -1,12 +1,132 @@
-<link rel="stylesheet" href="index.css">
-<div class="card">
-    <p class="letter">
-        hi
-    </p>
-    <button>
-        buy
-    </button>
-    <p>
-        hi
-    </p>
-</div>
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Todo — rigMeet</title>
+    <link rel="stylesheet" href="index.css" />
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <!-- React + ReactDOM (development UMD builds) -->
+    <script
+      src="https://unpkg.com/react@18/umd/react.development.js"
+      crossorigin
+    ></script>
+    <script
+      src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"
+      crossorigin
+    ></script>
+    <!-- Babel for in-browser JSX transform (OK for static/demo pages) -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- App code (JSX) -->
+    <script type="text/babel">
+      const { useState, useEffect } = React;
+
+      function TodoApp() {
+        const [tasks, setTasks] = useState(() => {
+          try {
+            return JSON.parse(localStorage.getItem("tasks")) || [];
+          } catch {
+            return [];
+          }
+        });
+        const [text, setText] = useState("");
+
+        useEffect(() => {
+          localStorage.setItem("tasks", JSON.stringify(tasks));
+        }, [tasks]);
+
+        function addTask(e) {
+          if (e) e.preventDefault();
+          const val = text.trim();
+          if (!val) return;
+          const newTask = { id: Date.now(), text: val, done: false };
+          setTasks((t) => [newTask, ...t]);
+          setText("");
+        }
+
+        function toggleDone(id) {
+          setTasks((t) =>
+            t.map((x) => (x.id === id ? { ...x, done: !x.done } : x))
+          );
+        }
+
+        function removeTask(id) {
+          setTasks((t) => t.filter((x) => x.id !== id));
+        }
+
+        function clearCompleted() {
+          setTasks((t) => t.filter((x) => !x.done));
+        }
+
+        const remaining = tasks.filter((t) => !t.done).length;
+
+        return (
+          <div className="app">
+            <header className="header">
+              <h1>My Todo List</h1>
+              <form onSubmit={addTask} className="add-form">
+                <input
+                  className="input"
+                  placeholder="Add a new task and press Enter"
+                  value={text}
+                  onChange={(e) => setText(e.target.value)}
+                />
+                <button type="submit" className="add-btn">
+                  Add
+                </button>
+              </form>
+            </header>
+
+            <main>
+              <ul className="task-list">
+                {tasks.length === 0 && (
+                  <li className="empty">No tasks yet — add one above.</li>
+                )}
+                {tasks.map((task) => (
+                  <li
+                    key={task.id}
+                    className={"task" + (task.done ? " done" : "")}
+                  >
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={task.done}
+                        onChange={() => toggleDone(task.id)}
+                      />
+                      <span className="task-text">{task.text}</span>
+                    </label>
+                    <div className="task-actions">
+                      <button
+                        className="del"
+                        onClick={() => removeTask(task.id)}
+                        aria-label="Delete"
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </main>
+
+            <footer className="footer">
+              <div>{remaining} remaining</div>
+              <div>
+                <button className="clear" onClick={clearCompleted}>
+                  Clear completed
+                </button>
+              </div>
+            </footer>
+          </div>
+        );
+      }
+
+      const root = ReactDOM.createRoot(document.getElementById("root"));
+      root.render(<TodoApp />);
+    </script>
+  </body>
+</html>
